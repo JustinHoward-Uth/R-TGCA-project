@@ -1,0 +1,33 @@
+---
+title: "TCGA BRCA RNA-seq Analysis"
+author: "Justin Howard"
+output: html_document
+---
+
+## Setup
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(TCGAbiolinks)
+library(DESeq2)
+library(TCGAbiolinks)
+
+query <- GDCquery(
+  project = "TCGA-BRCA",
+  data.category = "Transcriptome Profiling",
+  data.type = "Gene Expression Quantification",
+  workflow.type = "STAR - Counts"
+)
+
+GDCdownload(query)
+data <- GDCprepare(query)
+
+## What Makes It a "Notebook"
+
+#The code blocks (` ```{r} `) are the cells — these are the equivalent of Jupyter cells []. Each one:
+#- Runs independently with `Ctrl+Shift+Enter`
+# Shows output directly below it
+#- Can be named (e.g., `{r libraries}`) for organization []
+
+## One Extension That Helps
+#Install **"R Markdown All-in-One"** from the VS Code Marketplace — it adds `Ctrl+Alt+I` as a shortcut to instantly insert a new code chunk anywhere, just like `B` inserts a cell in Jupyter [].

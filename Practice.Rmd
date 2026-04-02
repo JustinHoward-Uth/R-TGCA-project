@@ -1,0 +1,119 @@
+---
+title: "TCGA  BRCA Analysis"
+output: html_document
+date: "2026-03-16"
+---
+# this section is where i upload all the necessary library and tools. its similar to the import section of python, like import numpy, import matplotlib but this is specific for genomics type projects 
+# the SummarizedExperiment package in R provides a structured S4 container for storing genomic data, where rows represent features (genes, transcripts) and columns represent samples. It coordinates experimental data (assays) with metadata for rows (rowData/rowRanges) and samples (colData), ensuring that subsetting rows or columns updates all components simultaneously
+library(TCGAbiolinks)
+library(DESeq2)
+library(SummarizedExperiment)
+library(ggplot2)
+
+library(SummarizedExperiment)
+
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("SummarizedExperiment")
+library(SummarizedExperiment)
+
+```{r setup}
+library(TCGAbiolinks) #library
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r query}
+query <- GDCquery( #<- is an equal sign, not an assignment operator. what this does is it assigns the result of the function GDCquery to the variable query.
+  project = "TCGA-BRCA", #<- this specifies the project we want to query, in this case, it's the TCGA-BRCA project which is related to breast cancer.
+  data.category = "Transcriptome Profiling",#<- this specifies the category of data we want to query, in this case, it's transcriptome profiling which includes gene expression data.
+  data.type = "Gene Expression Quantification", #<- this specifies the type of data we want to query, in this case, it's gene expression quantification which includes data on the expression levels of genes.
+  workflow.type = "STAR - Counts" #<- this specifies the workflow type we want to query, in this case, it's STAR - Counts which is a specific method for quantifying gene expression data.
+)
+```
+
+
+## Including Plots
+
+
+```{r download}
+
+GDCdownload(query) #<- this function downloads the data that we have queried using the GDCquery function. It takes the query object as an argument and retrieves the data from the GDC database. What it does: Actually downloads the 5GB of files to your C:/Users/jhowa/Genomic-R/ folder.you'll see: Progress messages showing 6 chunks downloading — this takes 30min–2hrs. Don't run the next chunk until this fully completes.
+data <- GDCprepare(query) # Reads all the downloaded files and assembles them into a single R object with genes as rows and samples as columns.
+``` 
+
+
+```{r}
+    table(data$sample_type) 
+```
+
+
+```{r}
+dim(data)
+```
+
+
+```{r}
+# this sees what assays exist in this object.
+#Assays (assays()): Stores one or more matrix-like objects (e.g., raw counts, normalized counts) of identical dimensions.
+#A SummarizedExperiment can store one or more matrices called “assays”: e.g., raw counts, normalized counts, etc
+assayNames(data)
+```
+
+```{r}
+head(assay(data))
+
+```
+```{r}
+#colData(data) is a table (a DataFrame) with one row per sample and columns describing each sample: sample_type, patient barcode, etc.
+colData(data)
+```
+```{r}
+table(colData(data)$sample_type)
+```
+```{r}
+colSums(assay(data))
+```
+
+```{r}
+hist(rowSums(assay(data))) 
+```
+```{r}
+# Get the counts matrix
+counts_mat <- assay(data)
+```
+
+
+```{r}
+# Library size per sample (total counts per sample)
+```
+
+
+```{r}
+lib_sizes <- colSums(counts_mat)
+```
+
+```{r}
+# Look at first few values
+head(lib_sizes)
+```
+
+```{r}
+hist(lib_sizes,
+     breaks = 50,
+     main = "Library sizes (total counts per sample)",
+     xlab = "Total counts per sample")
+
+```
+```{r}
+boxplot(lib_sizes,
+        main = "Library sizes",
+        ylab = "Total counts per sample")
+
+```
+

@@ -1,0 +1,11 @@
+library(TCGAbiolinks)
+
+query <- GDCquery( #<- is an equal sign, not an assignment operator. what this does is it assigns the result of the function GDCquery to the variable query.
+  project = "TCGA-BRCA", #<- this specifies the project we want to query, in this case, it's the TCGA-BRCA project which is related to breast cancer.
+  data.category = "Transcriptome Profiling",#<- this specifies the category of data we want to query, in this case, it's transcriptome profiling which includes gene expression data.
+  data.type = "Gene Expression Quantification", #<- this specifies the type of data we want to query, in this case, it's gene expression quantification which includes data on the expression levels of genes.
+  workflow.type = "STAR - Counts" #<- this specifies the workflow type we want to query, in this case, it's STAR - Counts which is a specific method for quantifying gene expression data.
+)
+
+GDCdownload(query) #<- this function downloads the data that we have queried using the GDCquery function. It takes the query object as an argument and retrieves the data from the GDC database.
+data <- GDCprepare(query) 
